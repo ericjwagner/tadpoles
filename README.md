@@ -48,23 +48,28 @@ Tadpoles' `member_display` field.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project,
    enable the **Photos Library API**, and configure the OAuth consent screen as
-   **External** + **Testing**, adding your own Google account as a test user.
+   **External**. Add your own Google account as a test user.
 2. Create an **OAuth client ID** of type **Desktop app**. Note the client ID and secret.
-3. Locally (not in CI): `pip install -r requirements-dev.txt`, then
+3. Under Google Auth Platform → **Branding**, fill in the app name, support
+   email, developer email, and a home page and privacy policy URL (your repo
+   URL works for both). Then under **Audience**, click **Publish app** so the
+   status is **In production**. Do this before step 4: tokens issued while the
+   app is in Testing expire after 7 days.
+4. Locally (not in CI): `pip install -r requirements-dev.txt`, then
    `python get_google_token.py --client-id ... --client-secret ...`. It opens a
-   browser for you to approve access, then prints a refresh token.
-4. Add three more repo secrets: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+   browser for you to approve access (click Advanced, then Continue past the
+   "app not verified" warning), then prints a refresh token.
+5. Add three more repo secrets: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
    `GOOGLE_REFRESH_TOKEN`.
 
-**Important:** because this is an unverified personal app, the refresh token
-expires after 7 days. When the weekly workflow starts failing with a Google
-auth error, re-run `get_google_token.py` locally and update the
-`GOOGLE_REFRESH_TOKEN` secret. Going through Google's app verification would
-remove this, but it's a multi-week review meant for public apps, not worth it
-for a single-user tool.
+**If the sync fails with a Google auth error** (`invalid_grant`), the refresh
+token was revoked or issued while the app was in Testing. Re-run
+`get_google_token.py` locally and update the `GOOGLE_REFRESH_TOKEN` secret.
 
 The workflow runs every Sunday at 13:00 UTC, or trigger it manually from the
-Actions tab ("Run workflow").
+Actions tab ("Run workflow"). The manual run has a **days** box (default 8).
+After missed weeks, set it to a larger number such as 21 to catch up; the
+dedup log prevents duplicate uploads.
 
 GitHub disables scheduled workflows in public repos after 60 days without
 repository activity. `.github/workflows/keepalive.yml` runs every Wednesday:
