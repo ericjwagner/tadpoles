@@ -20,7 +20,13 @@ def get_access_token(client_id, client_secret, refresh_token):
         },
         timeout=30,
     )
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(
+            f"Google token refresh failed ({r.status_code}): {r.text}. "
+            "If this says invalid_grant, the refresh token expired (7-day limit "
+            "for apps in Testing mode). Re-run get_google_token.py and update "
+            "the GOOGLE_REFRESH_TOKEN secret."
+        )
     return r.json()["access_token"]
 
 
