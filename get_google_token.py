@@ -12,6 +12,8 @@ Usage:
 """
 
 import argparse
+import http.server
+import urllib.parse
 import webbrowser
 
 import requests
@@ -19,7 +21,9 @@ import requests
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 SCOPE = "https://www.googleapis.com/auth/photoslibrary.appendonly"
-REDIRECT_URI = "urn:ietf:wg:oauth:2.0:oob"
+PORT = 8765
+# Google blocks the old "oob" copy/paste flow; use a local loopback redirect.
+REDIRECT_URI = f"http://127.0.0.1:{PORT}"
 
 
 def main():
@@ -39,7 +43,24 @@ def main():
     print(f"Opening browser to authorize:\n{auth_url}\n")
     webbrowser.open(auth_url)
 
-    code = input("Paste the authorization code Google gives you: ").strip()
+    result = {}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            result.update(urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"Done. You can close this tab.")
+
+        def log_message(self, *args):
+            pass
+
+    with http.server.HTTPServer(("127.0.0.1", PORT), Handler) as server:
+        server.handle_request()
+    if "code" not in result:
+        raise SystemExit(f"No code received: {result}")
+    code = result["code"][0]
 
     r = requests.post(
         TOKEN_URL,
