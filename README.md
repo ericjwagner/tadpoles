@@ -11,7 +11,7 @@ If this saves you time, buy me a coffee ☕
 [![Sponsor](https://img.shields.io/badge/sponsor-☕%20buy%20me%20a%20coffee-ff69b4?style=flat)](https://github.com/sponsors/ericjwagner)
 
 
-<img width="1280" height="640" alt="social-preview" src="https://github.com/user-attachments/assets/7183dc15-b417-4c5f-bf8b-16e3bdbe53e1" />
+<img width="1280" height="640" alt="tadpoles-sync" src="social-preview.png" />
 
 ## Why
 
