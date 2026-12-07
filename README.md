@@ -5,7 +5,7 @@ GitHub Actions.
 
 If this saves you time, buy me a coffee ☕
 
-![Test](https://github.com/ericjwagner/tadpoles/actions/workflows/test.yml/badge.svg)
+![Test](https://github.com/ericjwagner/tadpoles-sync/actions/workflows/test.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
 [![Sponsor](https://img.shields.io/badge/sponsor-☕%20buy%20me%20a%20coffee-ff69b4?style=flat)](https://github.com/sponsors/ericjwagner)
