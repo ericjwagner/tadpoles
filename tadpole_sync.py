@@ -21,6 +21,7 @@ re-uploads the same photo twice.
 """
 
 import argparse
+import hashlib
 import os
 import sys
 import tempfile
@@ -38,6 +39,7 @@ FACE_MODEL_URL = (
     "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/"
     "models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
 )
+FACE_MODEL_SHA256 = "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
 
 UPLOADED_KEYS_FILE = Path(__file__).parent / "uploaded_keys.txt"
 
@@ -61,7 +63,17 @@ def ensure_face_model():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     r = requests.get(FACE_MODEL_URL, timeout=30)
     r.raise_for_status()
+    digest = hashlib.sha256(r.content).hexdigest()
+    if digest != FACE_MODEL_SHA256:
+        raise RuntimeError(
+            f"Face model hash mismatch: expected {FACE_MODEL_SHA256}, got {digest}"
+        )
     FACE_MODEL_PATH.write_bytes(r.content)
+
+
+def log_id(key):
+    """Short non-reversible id for logs; raw keys and filenames contain names/IDs."""
+    return hashlib.sha256(key.encode()).hexdigest()[:8]
 
 
 def count_faces(image_path):
@@ -201,14 +213,14 @@ def sync(email, password, child_name, days, google_client_id, google_client_secr
                     if faces != 1:
                         filename.unlink()
                         skipped_multi_face += 1
-                        print(f"skipped {filename.name} ({faces} faces detected)")
+                        print(f"skipped {log_id(key)} ({faces} faces detected)")
                         continue
 
                 upload_to_library(access_token, filename, mime_type=mime_type)
                 append_uploaded_key(key)
                 uploaded_keys.add(key)
                 uploaded += 1
-                print(f"uploaded {filename.name}")
+                print(f"uploaded {log_id(key)}")
                 filename.unlink()
 
     print(
